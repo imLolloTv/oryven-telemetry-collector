@@ -3,6 +3,7 @@ import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { Hono } from "hono";
 import { z } from "zod";
+import { COLLECTOR_DASHBOARD_HTML } from "./dashboard.ts";
 
 /**
  * Strictly minimized anonymous heartbeat schema.
@@ -41,6 +42,10 @@ export function initCollectorDb(dbPath = ":memory:"): Database {
       ping_count INTEGER NOT NULL DEFAULT 1
     );
     CREATE INDEX IF NOT EXISTS idx_instances_last_seen ON instances(last_seen_at);
+    CREATE TABLE IF NOT EXISTS daily_heartbeats (
+      day TEXT PRIMARY KEY,
+      pings INTEGER NOT NULL DEFAULT 0
+    );
   `);
   return db;
 }
@@ -59,6 +64,13 @@ export function createCollectorApp(options: CollectorOptions = {}) {
       ping_count = instances.ping_count + 1
   `);
 
+  const dailyStmt = db.prepare(`
+    INSERT INTO daily_heartbeats (day, pings)
+    VALUES (?1, 1)
+    ON CONFLICT(day) DO UPDATE SET pings = daily_heartbeats.pings + 1
+  `);
+
+  app.get("/", (c) => c.html(COLLECTOR_DASHBOARD_HTML));
   app.get("/health", (c) => c.json({ status: "ok", service: "oryven-telemetry-collector" }, 200));
 
   // Privacy-by-design: never read, log, or store client IP, User-Agent, or request headers.
@@ -74,6 +86,7 @@ export function createCollectorApp(options: CollectorOptions = {}) {
     const uniqueMediaTypes = Array.from(new Set(activeMediaTypes)).sort();
 
     upsertStmt.run(instanceId, appVersion, JSON.stringify(uniqueMediaTypes), nowIso);
+    dailyStmt.run(nowIso.slice(0, 10));
 
     return c.json({ accepted: true }, 202);
   });
@@ -130,6 +143,16 @@ export function createCollectorApp(options: CollectorOptions = {}) {
       }
     }
 
+    const dailyRows = db
+      .query("SELECT day, pings FROM daily_heartbeats ORDER BY day DESC LIMIT 14")
+      .all() as Array<{ day: string; pings: number }>;
+    const dailyMap = new Map(dailyRows.map((r) => [r.day, r.pings]));
+    const dailyHeartbeats14d: Array<{ day: string; pings: number }> = [];
+    for (let i = 13; i >= 0; i--) {
+      const d = new Date(now - i * 86_400_000).toISOString().slice(0, 10);
+      dailyHeartbeats14d.push({ day: d, pings: dailyMap.get(d) ?? 0 });
+    }
+
     return c.json(
       {
         totalInstances: total,
@@ -138,6 +161,7 @@ export function createCollectorApp(options: CollectorOptions = {}) {
         activeLast30d: active30d,
         versionBreakdown: versionRows,
         mediaTypeBreakdown30d: mediaTypeCounts,
+        dailyHeartbeats14d,
       },
       200,
     );

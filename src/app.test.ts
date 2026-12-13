@@ -61,5 +61,9 @@ describe("Oryven Telemetry Collector", () => {
       headers: { authorization: "Bearer secret-token" },
     });
     expect(authed.status).toBe(200);
+
+    const uiRes = await app.request("/");
+    expect(uiRes.status).toBe(200);
+    expect(await uiRes.text()).toContain("Oryven Telemetry Collector");
   });
 });

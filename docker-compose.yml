@@ -1,5 +1,6 @@
 services:
   collector:
+    image: ghcr.io/imlollotv/oryven-telemetry-collector:latest
     build: .
     restart: unless-stopped
     ports:
@@ -7,7 +8,7 @@ services:
     environment:
       PORT: "8787"
       COLLECTOR_DB_PATH: "/data/telemetry.sqlite"
-      # Optional: protect GET /v1/stats with a Bearer token
+      # Optional: protect GET /v1/stats and the Stats UI with a Bearer token
       # COLLECTOR_STATS_TOKEN: "change-me"
     volumes:
       - telemetry_data:/data
