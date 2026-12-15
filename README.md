@@ -19,3 +19,7 @@ Fallback domain: `https://collector-oryven.nloreee.it`
 ```bash
 docker compose up -d --build
 ```
+
+## AI Disclosure
+
+This project was designed, developed, and documented with the assistance of **Artificial Intelligence (AI)** tools, under human direction, review, and curation. Contributions, audits, and improvements from the community are always welcome!
