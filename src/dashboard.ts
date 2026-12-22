@@ -5,61 +5,77 @@ export const COLLECTOR_DASHBOARD_HTML = `<!doctype html>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Oryven Telemetry Collector — Stats</title>
   <style>
+    @font-face {
+      font-family: "DM Sans";
+      font-style: normal;
+      font-weight: 400 700;
+      font-display: swap;
+      src: url("/fonts/dm-sans-latin-normal.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "DM Sans";
+      font-style: italic;
+      font-weight: 400 600;
+      font-display: swap;
+      src: url("/fonts/dm-sans-latin-italic.woff2") format("woff2");
+    }
     :root {
-      --bg: #09090b;
-      --subtle: #0e0e11;
-      --surface: #121216;
-      --border: rgba(255,255,255,0.09);
-      --ink: #f4f4f5;
-      --muted: #a1a1aa;
-      --dim: #71717a;
-      --accent: #3b82f6;
-      --accent-bg: rgba(59,130,246,0.16);
-      --ok: #10b981;
+      --bg: #0b0a09;
+      --subtle: #131210;
+      --surface: #191714;
+      --surface-raised: #22201c;
+      --border: rgba(242,237,228,0.09);
+      --ink: #f2ede4;
+      --muted: #a8a093;
+      --dim: #787166;
+      --accent: #e5a00d;
+      --accent-soft: rgba(229,160,13,0.15);
+      --ok: #5fb384;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
+      font-family: "DM Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--ink);
       min-height: 100dvh;
-      padding: 24px 16px 48px;
+      padding: 32px 22px 48px;
     }
-    .wrap { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+    .wrap { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
     header {
       display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
       gap: 16px; border-bottom: 1px solid var(--border); padding-bottom: 18px;
     }
-    h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
+    h1 { font-size: clamp(22px, 3vw, 29px); font-weight: 700; letter-spacing: -0.035em; }
     .sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
     .pill {
       display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600;
-      padding: 4px 10px; border-radius: 999px; background: rgba(16,185,129,0.14); color: #34d399;
-      border: 1px solid rgba(16,185,129,0.28);
+      padding: 5px 10px; border-radius: 999px; background: rgba(95,179,132,0.12); color: #88cba4;
+      border: 1px solid rgba(95,179,132,0.25);
     }
     .controls { display: flex; align-items: center; gap: 8px; }
     button {
       cursor: pointer; border: 1px solid var(--border); background: var(--surface);
-      color: var(--ink); font-size: 12px; font-weight: 600; padding: 8px 14px; border-radius: 8px;
+      color: var(--ink); font-size: 12px; font-weight: 600; padding: 9px 14px; border-radius: 8px;
     }
-    button:hover { background: #1c1c22; }
-    button.primary { background: #2563eb; border-color: #2563eb; color: #fff; }
-    button.primary:hover { background: #3b82f6; }
+    button:hover { background: var(--surface-raised); }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #0b0a09; }
+    button.primary:hover { background: #f2b632; }
     input {
       background: var(--subtle); border: 1px solid var(--border); color: var(--ink);
       font-size: 13px; padding: 8px 12px; border-radius: 8px; outline: none; width: 260px;
     }
-    input:focus { border-color: var(--accent); }
+    input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
     .grid-4 { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
     .grid-2 { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
     .card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px;
     }
     .kpi-label { font-size: 12px; color: var(--muted); }
-    .kpi-value { font-size: 28px; font-weight: 700; margin-top: 6px; font-variant-numeric: tabular-nums; }
+    .kpi-value { font-size: 30px; font-weight: 700; letter-spacing: -0.035em; margin-top: 7px; font-variant-numeric: tabular-nums; }
     .card-title { font-size: 14px; font-weight: 600; margin-bottom: 14px; }
     .bar-row { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
-    .bar-head { display: flex; justify-content: space-between; font-size: 12px; }
+      .bar-head { display: flex; justify-content: space-between; font-size: 12px; }
     .bar-track { height: 8px; background: rgba(255,255,255,0.06); border-radius: 999px; overflow: hidden; }
     .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.25s ease; }
     .daily-chart {
@@ -73,6 +89,15 @@ export const COLLECTOR_DASHBOARD_HTML = `<!doctype html>
     .empty { font-size: 12px; color: var(--dim); padding: 8px 0; }
     .error { color: #f87171; font-size: 12px; margin-top: 8px; }
     footer { font-size: 11px; color: var(--dim); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+    @media (max-width: 560px) {
+      body { padding: 22px 14px 36px; }
+      header { align-items: flex-start; }
+      .controls { width: 100%; }
+      .controls button { flex: 1; }
+      .daily-chart { gap: 3px; }
+      .day-lbl { font-size: 9px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; } }
   </style>
 </head>
 <body>

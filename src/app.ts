@@ -71,6 +71,16 @@ export function createCollectorApp(options: CollectorOptions = {}) {
   `);
 
   app.get("/", (c) => c.html(COLLECTOR_DASHBOARD_HTML));
+  app.get("/fonts/:font", (c) => {
+    const font = c.req.param("font");
+    if (font !== "dm-sans-latin-normal.woff2" && font !== "dm-sans-latin-italic.woff2") {
+      return c.notFound();
+    }
+    return c.body(Bun.file(`public/fonts/${font}`).stream(), 200, {
+      "Content-Type": "font/woff2",
+      "Cache-Control": "public, max-age=31536000, immutable",
+    });
+  });
   app.get("/health", (c) => c.json({ status: "ok", service: "oryven-telemetry-collector" }, 200));
 
   // Privacy-by-design: never read, log, or store client IP, User-Agent, or request headers.

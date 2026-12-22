@@ -5,6 +5,7 @@ COPY package.json ./
 RUN bun install --production
 
 COPY src ./src
+COPY public ./public
 
 ENV PORT=8787
 ENV COLLECTOR_DB_PATH=/data/telemetry.sqlite
